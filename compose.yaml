@@ -1,0 +1,58 @@
+services:
+
+  ai_service:
+    build:
+      context: .
+      dockerfile: services/ai_service/Dockerfile
+    container_name: ua-health-twin-ai
+    ports:
+      - "8000:8000"
+
+
+  preprocessor_service:
+    build:
+      context: .
+      dockerfile: services/preprocessor_service/Dockerfile
+    container_name: ua-health-twin-preprocessor
+    ports:
+      - "8001:8001"
+
+
+  collector_service:
+    build:
+      context: .
+      dockerfile: services/collector_service/Dockerfile
+    container_name: ua-health-twin-collector
+    ports:
+      - "8003:8003"
+
+
+  orchestrator_service:
+    build:
+      context: .
+      dockerfile: services/orchestrator_service/Dockerfile
+    container_name: ua-health-twin-orchestrator
+    ports:
+      - "8002:8002"
+
+    environment:
+      COLLECTOR_URL: "http://collector_service:8003/measurements"
+      PREPROCESSOR_URL: "http://preprocessor_service:8001/preprocess"
+      AI_SERVICE_URL: "http://ai_service:8000/predict"
+
+    depends_on:
+      - collector_service
+      - preprocessor_service
+      - ai_service
+
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: ua-health-twin-frontend
+    ports:
+      - "8080:80"
+
+    depends_on:
+      - orchestrator_service

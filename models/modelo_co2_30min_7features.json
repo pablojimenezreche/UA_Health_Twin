@@ -1,0 +1,9 @@
+[
+    "co2",
+    "wifi_activity",
+    "hum_ext",
+    "is_weekend",
+    "delta_wifi",
+    "co2_mean_30min",
+    "wifi_mean_30min"
+]
